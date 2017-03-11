@@ -7,8 +7,10 @@ _restart_ -- This configuration value requires a restart of each associated craw
 
 _dynamic_ -- Changes to this configuration value take effect immediately across all associated crawlers
 
+`config.get('NAME_HERE') -- Identifies a value that comes either from an environment variable or an env.json file.  See the [Infrastructure settings] below for details.
+
 ### Crawler
-A typical `crawler` configuration looks like 
+The _crawler_ subsystem is the engine that continually loops getting and processing requests. A typical `crawler` configuration looks like the following:
 
 ```
 crawler: {
@@ -31,6 +33,36 @@ crawler: {
 `orgList` _dynamic_ -- If specified, the crawler will only queue and process requests for entities in the listed set of GitHub orgs.  
 
 ### Fetcher
+The _fetcher_ materialized resources referenced by or included in requests. Typically this means a REST call to the GitHub API or fetching content from the crawler's store of responses.  A typical `fetcher` configuration looks like the following: 
+
+```
+fetcher: {
+  baselineFrequency: 60,  // seconds
+  callCapLimit: 30,       // calls
+  callCapWindow: 1,       // seconds
+  computeLimit: 15000,    // milliseconds
+  computeLimitStore: 'memory',
+  computeWindow: 15,      // seconds
+  deferDelay: 500,
+  metricsStore: 'redis',
+  tokenLowerBound: 50
+}
+```
+
+`baselineFrequency _dynamic_ -- How often to ping GitHub to check network latency.  In an effort to treat GitHub's APIs well, the crawler bounds the amount of compute it is asking for.  To do this it periodically senses the network latency to GitHub.  This number is then subtracted from a request's round trip time to get an idea of the compute cost of a request.
+
+`callCapLimit` _dynamic_ -- The max number of calls to GitHub a given crawler (Node) process will do per `callCapWindow`. This avoids flooding GitHub with requests.
+
+`computeLimit` _dynamic_ -- The amount of GitHub compute milliseconds to consume per `computeWindow` seconds of wall-clock time. Generally you should keep the limit and the window about the same amount of time. While not perfect, that seems to avoid GitHub's secondary throttling.
+
+`computeLimitStore` _dynamic_ -- Where to track consumed GitHub compute time.  Valid values are `memory` and `redis`. Use `redis` if you want to coordinate compute across a set of processes on one machine (IP address). 
+
+`computeWindow` _dynamic_ -- The number of seconds over which to track GitHub compute usage. See `computeLimit`.
+
+`tokenLowerBound` _dynamic_ -- The number of GitHub API calls to leave on a token before setting it aside until GitHub resets the token (every hour). Set at least a big as the total count across all crawlers using a shared token. The first crawler loop to hit the lower bound will bench the token but the other loops may not notice. Give them a chance to avoid hitting GitHub's rate limiting.
+
+
+
 
 ### Queuing
 
