@@ -49,7 +49,7 @@ fetcher: {
 }
 ```
 
-`baselineFrequency _dynamic_ -- How often to ping GitHub to check network latency.  In an effort to treat GitHub's APIs well, the crawler bounds the amount of compute it is asking for.  To do this it periodically senses the network latency to GitHub.  This number is then subtracted from a request's round trip time to get an idea of the compute cost of a request.
+`baselineFrequency` _dynamic_ -- How often to ping GitHub to check network latency.  In an effort to treat GitHub's APIs well, the crawler bounds the amount of compute it is asking for.  To do this it periodically senses the network latency to GitHub.  This number is then subtracted from a request's round trip time to get an idea of the compute cost of a request.
 
 `callCapLimit` _dynamic_ -- The max number of calls to GitHub a given crawler (Node) process will do per `callCapWindow`. This avoids flooding GitHub with requests.
 
