@@ -3,7 +3,7 @@ There are two aspects to configuring the crawler, infrastructure settings and ru
 ## Runtime configuration
 The runtime configuration is expressed as JSON and is broken into a discrete object for each of the crawler subsystems, each of which is detailed below. As you can have many instances of the crawler working together at once, the configuration shared in Redis and changed centrally. Each crawler subscribes to changes so changing a configuration for one, changes it for all crawlers with the same name.
 
-_restart_ -- This configuration value requires a restart of each associated crawler instance
+_static_ -- This configuration value requires a restart of each associated crawler instance
 
 _dynamic_ -- Changes to this configuration value take effect immediately across all associated crawlers
 
@@ -59,12 +59,54 @@ fetcher: {
 
 `computeWindow` _dynamic_ -- The number of seconds over which to track GitHub compute usage. See `computeLimit`.
 
+`deferDelay` _dynamic_ -- When the fetcher is unable to get a token, delay the requesting loop by `deferDelay` milliseconds so we don't feverishly try to get benched tokens.
+
+`metricsStore` _static_ -- The provider to use for storing fetcher metrics like number of hits on GitHub.
+
 `tokenLowerBound` _dynamic_ -- The number of GitHub API calls to leave on a token before setting it aside until GitHub resets the token (every hour). Set at least a big as the total count across all crawlers using a shared token. The first crawler loop to hit the lower bound will bench the token but the other loops may not notice. Give them a chance to avoid hitting GitHub's rate limiting.
 
-
-
-
 ### Queuing
+
+The queuing subsystem is the heart of the crawler. Each request to process a resource goes on one of several queues whether it is a user request, a result of an event, or derived from processing some other document.  The queuing provider is pluggable. The key element of a provider implementation is that is durable.  Since the crawler process itself is stateless, all pending and discovered work is stored in the queues.  Loss of queue entries results in data loss.  A typical setup is shown below.  Note that some options are only relevant to particular providers.
+
+```
+queuing: {
+  provider: config.get('CRAWLER_QUEUE_PROVIDER') || 'amqp',
+  queueName: config.get('CRAWLER_QUEUE_PREFIX') || 'crawler',
+  weights: { events: 10, immediate: 3, soon: 2, normal: 3, later: 2 },
+  parallelPush: 10,
+  metricsStore: 'redis',
+  events: {
+    provider: config.get('CRAWLER_EVENT_PROVIDER') || 'webhook',
+    topic: config.get('CRAWLER_EVENT_TOPIC_NAME') || 'crawler',
+    queueName: config.get('CRAWLER_EVENT_QUEUE_NAME') || 'crawler'
+  },
+  attenuation: {
+    ttl: 3000
+  },
+  tracker: {
+    ttl: 60 * 60 * 1000
+  },
+  socketOptions: {},
+  credit: 100,
+  messageSize: 240,
+  pushRateLimit: 200
+}
+```
+
+`provider` _static_ -- The name of the provider to use for queuing.  Current valid values are `amqp`, `amqp10` and `memory`.  In the `amqp*` cases you are free to configure in whatever infrastructure that supports the selected queuing protocol.  For example, RabbitMQ supports AMQP and Azure Service Bus supports AMQP 1.0. Configurations for these technologies are provided with the crawler. Other can be added.
+
+`queueName` _static_ -- The queue name *prefix* to use.  It is common to use the same queuing infrastructure for multiple scenarios (e.g., development and production). Using the `queueName` you can differentiate your development queues from those of others and the production queues.  It is important that this be unique amongst all distinct crawler configurations sharing the same infrastructure.
+
+`weights` _dynamic_ -- The crawler runs with five queues which are consulted in order, events, immediate, soon, normal, later, starting at random queue. This property sets the relative weight of each queue as the starting point. If a queue is consulted and does not have any messages, the next queue in the order is consulted.
+
+`parallelPush` _dynamic_ -- When pushing batches of requests to a queue, run `parallelPush` pushes in parallel. This improves performance through concurrency.
+
+`metricsStore` _static_ -- The provider to use for storing queuing metrics related to queue pushes, pops, accepts and rejects.
+
+`attenuation.ttl` _dynamic_ -- The millisecond window in which request pushes will be deduplicated. This prevents rapid-fire queuing of the same request. The scenario happens, for example, when processing a pull request and queuing the user, merged_by and assignee values which may all be the same person.
+
+`tracker.ttl` _dynamic_ -- Each request being processed is locked to prevent concurrent processing of a duplicate request by another crawler loop. This is the time to live for that lock.  Should be set to greater than the max expected processing time for a request.
 
 ### Storage
 
