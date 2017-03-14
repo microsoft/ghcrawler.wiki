@@ -1,5 +1,3 @@
-##GHCrawler Documentation Wiki
-
 _The operational doc for GHCrawler is still in development and will evolve here. Feel free to contribute changes, additions or ideas for the doc._
 
 GHCrawler is like a normal web crawler but it traverses REST APIs, in particular, the GitHub REST API. At its core is a relatively simple loop with the following four steps repeated over and over concurrently.
