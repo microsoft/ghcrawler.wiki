@@ -5,9 +5,11 @@ The runtime configuration is expressed as JSON and is broken into a discrete obj
 
 _static_ -- This configuration value requires a restart of each associated crawler instance
 
-_dynamic_ -- Changes to this configuration value take effect immediately across all associated crawlers
+_dynamic_ -- Changes to this configuration value take effect immediately across **all** associated crawlers
 
 `config.get('NAME_HERE')` -- Identifies a value that comes either from an environment variable or an env.json file.  See the [Infrastructure settings] below for details.
+
+**Note:** the _dynamic_ configurations are coordinated across all crawlers running with the same Redis based options provider and settings. So if you have 7 processes across 4 separate machines, a dynamic configuration change on one will affect all.  Similarly, the configuration values are persisted independent of any given crawler process.  You can kill all the processes and start them back up and they will restart with the same configuration as before.
 
 ### Crawler
 The _crawler_ subsystem is the engine that continually loops getting and processing requests. A typical `crawler` configuration looks like the following:
