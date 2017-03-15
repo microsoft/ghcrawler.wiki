@@ -1,4 +1,4 @@
-There are two aspects to configuring the crawler, infrastructure settings and runtime configuration.  The infrastructure settings identify storage, queuing and redis services, and define crawler instance identifiers.  The runtime configuration covers topics such as concurrency, timeouts, and org filters.  Most (though not all) aspects of this configuration can be changed dynamically and affect the currently running crawlers.  Some configurations and all settings require a restart of the crawler processes to take effect.
+There are two aspects to configuring the crawler, infrastructure settings and runtime configuration.  The infrastructure settings include storage, queuing and redis service location identifiers and credentials, and define crawler instance identifiers.  The runtime configuration covers topics such as concurrency, timeouts, and org filters.  Most (though not all) aspects of this configuration can be changed dynamically and affect the currently running crawlers.  Some configurations and all settings require a restart of the crawler processes to take effect.
 
 ## Runtime configuration
 The runtime configuration is expressed as JSON and is broken into a discrete object for each of the crawler subsystems, each of which is detailed below. As you can have many instances of the crawler working together at once, the configuration shared in Redis and changed centrally. Each crawler subscribes to changes so changing a configuration for one, changes it for all crawlers with the same name.
@@ -129,35 +129,115 @@ storage: {
 }
 ```
 
-'provider' _static_ -- The name of the provider to use for storage.  Valid values currently are `memory`, `azure`, `mongo`.  For `azure` or `mongo` you will also need to supply credential and location information in the [Infrastructure settings](#infrastructure-settings).
+`provider` _static_ -- The name of the provider to use for storage.  Valid values currently are `memory`, `azure`, `mongo`.  For `azure` or `mongo` you will also need to supply credential and location information in the [Infrastructure settings](#infrastructure-settings).
 
 `ttl` _dynamic_ -- Some providers cache recently read documents to reduce latency for tightly correlated calls like getting the etag and getting the content.  Control how long the cache lives by setting this property.  Keep it tight.  Around 3 seconds.
 
 `delta.provider` _static_ -- The name of the provider to use for handling updated documents.  The delta provider is called _in addition to_ the storage provider.  Using this you can maintain change logs, alert on changes etc.  Leave this property out if you do not want a delta store.
 
 ### Locker
+The locker is the mechanism used to ensure that a given request (type and url) is only processed by one crawler at any given time. If you are using a single process system then an in-memory locker is fine.  If you have multiple processes then you need some shared infrastructure like Redis to manage the locks. A typical configuration is as follows:
+
+```
+locker: {
+  provider: 'redis',
+  retryCount: 3,
+  retryDelay: 200
+}
+```
+
+`provider` _static_ -- The name of the locker provider to use.  Valid values are `memory` and `redis`.  
+
+`retryCount` _static_ -- [Redis] The number of times Redis should retry its operations.
+
+`retryDelay` _static_ -- [Redis] The number of milliseconds to wait between Redis operation retries.
 
 
 ## Infrastructure settings
+
+Infrastructure settings define how the system is structured and identify resources such as which services to use. In some cases these settings show up in the [Runtime configuration](#Runtime-configuration), in others they are purely internal.  All of these settings can be supplied as environment variables (e.g., in Node's `process.env`) or in a [painless-config](https://www.npmjs.com/package/painless-config) `env.json` file.  All infrastructure settings changes require a restart of the associated crawlers.  An example env.json file is shown below.
+
 ```
 {
-  "NODE_ENV": "localhost",
-  "CRAWLER_MODE": "Standard",
-  "CRAWLER_OPTIONS_PROVIDER": ["defaults" | "memory" | "redis"],
-  "CRAWLER_INSIGHTS_KEY": "[SECRET]",
-  "CRAWLER_ORGS_FILE": "../orgs",
-  "CRAWLER_GITHUB_TOKENS": "[SECRET]",
-  "CRAWLER_REDIS_URL": "peoplesvc-dev.redis.cache.windows.net",
-  "CRAWLER_REDIS_ACCESS_KEY": "[SECRET]",
-  "CRAWLER_REDIS_PORT": 6380,
-  "CRAWLER_QUEUE_PROVIDER": "amqp10",
-  "CRAWLER_AMQP10_URL": "amqps://RootManageSharedAccessKey:[SECRET]@ghcrawlerdev.servicebus.windows.net",
-  "CRAWLER_QUEUE_PREFIX": "ghcrawlerdev",
-  "CRAWLER_STORE_PROVIDER": "azure",
-  "CRAWLER_STORAGE_NAME": "ghcrawlerdev",
-  "CRAWLER_STORAGE_ACCOUNT": "ghcrawlerdev",
-  "CRAWLER_STORAGE_KEY": "[SECRET]",
-  "CRAWLER_DOCLOG_STORAGE_ACCOUNT": "ghcrawlerdev",
-  "CRAWLER_DOCLOG_STORAGE_KEY": "[SECRET]"
+    "NODE_ENV": "production",
+    "CRAWLER_SERVICE_PORT": "random",
+    "CRAWLER_NAME": "<your crawler name>",
+    "CRAWLER_OPTIONS_PROVIDER": "redis",
+    "CRAWLER_MODE": "Standard",
+    "CRAWLER_INSIGHTS_KEY": "<your key>",
+    "CRAWLER_ORGS_FILE": "../orgs",
+    "CRAWLER_GITHUB_TOKENS": "<semi-colon separated token/attribute list",
+    "========== Redis settings ==========": "",
+    "CRAWLER_REDIS_URL": "<redis machine name>",
+    "CRAWLER_REDIS_ACCESS_KEY": "<your secret>",
+    "CRAWLER_REDIS_PORT": "6380",
+    "CRAWLER_REDIS_TLS": "true",
+    "========== Queue settings ==========": "",
+    "CRAWLER_QUEUE_PROVIDER": "amqp",
+    "CRAWLER_AMQP_URL": "amqps://<user:password>@machine:5671",
+    "CRAWLER_RABBIT_MANAGER_ENDPOINT": "https://<user:password>@<machine>:15672",
+    "CRAWLER_QUEUE_PREFIX": "<your prefix>",
+    "========== Event settings ==========": "",
+    "CRAWLER_EVENT_PROVIDER": "webhook",
+    "CRAWLER_WEBHOOK_SECRET": "<your secret>",
+    "========== Storage settings ==========": "",
+    "CRAWLER_STORE_PROVIDER": "azure",
+    "CRAWLER_STORAGE_ACCOUNT": "<account name>",
+    "CRAWLER_STORAGE_NAME": "<your storage differentiator>",
+    "CRAWLER_STORAGE_KEY": "<your secret>",
+    "CRAWLER_DELTA_PROVIDER": "azure",
+    "CRAWLER_DELTA_STORAGE_ACCOUNT": "<delta storage account>",
+    "CRAWLER_DELTA_STORAGE_KEY": "<your secret>"
 }
 ```
+
+`NODE_ENV` -- The standard Node environment values are valid here.  This value is used to differentiate resources in shared infrastructure like Redis.
+
+`CRAWLER_SERVICE_PORT` -- The port on which the crawler service should listen.  This is useful for connecting the dashboard or cli. Set this to a port number or `"random"` if you are running multiple crawler processes on the same machine.
+
+`CRAWLER_NAME` -- 
+
+`CRAWLER_OPTIONS_PROVIDER` -- 
+
+`CRAWLER_MODE` -- 
+
+`CRAWLER_INSIGHTS_KEY` -- 
+
+`CRAWLER_ORGS_FILE` -- 
+
+`CRAWLER_GITHUB_TOKENS`
+
+`CRAWLER_REDIS_URL` -- 
+
+`CRAWLER_REDIS_ACCESS_KEY` -- 
+
+`CRAWLER_REDIS_PORT` -- 
+
+`CRAWLER_REDIS_TLS` -- 
+
+`CRAWLER_QUEUE_PROVIDER` -- 
+
+`CRAWLER_AMQP_URL` -- 
+
+`CRAWLER_RABBIT_MANAGER_ENDPOINT` -- 
+
+`CRAWLER_QUEUE_PREFIX` -- 
+
+`CRAWLER_EVENT_PROVIDER` -- 
+
+`CRAWLER_WEBHOOK_SECRET` -- 
+
+`CRAWLER_STORE_PROVIDER` -- 
+
+`CRAWLER_STORAGE_ACCOUNT` -- 
+
+`CRAWLER_STORAGE_NAME` -- 
+
+`CRAWLER_STORAGE_KEY` -- 
+
+`CRAWLER_DELTA_PROVIDER` -- 
+
+`CRAWLER_DELTA_STORAGE_ACCOUNT` -- 
+
+`CRAWLER_DELTA_STORAGE_KEY` -- 
+
