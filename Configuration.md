@@ -129,7 +129,11 @@ storage: {
 }
 ```
 
+'provider' _static_ -- The name of the provider to use for storage.  Valid values currently are `memory`, `azure`, `mongo`.  For `azure` or `mongo` you will also need to supply credential and location information in the [Infrastructure settings](#infrastructure-settings).
+
 `ttl` _dynamic_ -- Some providers cache recently read documents to reduce latency for tightly correlated calls like getting the etag and getting the content.  Control how long the cache lives by setting this property.  Keep it tight.  Around 3 seconds.
+
+`delta.provider` _static_ -- The name of the provider to use for handling updated documents.  The delta provider is called _in addition to_ the storage provider.  Using this you can maintain change logs, alert on changes etc.  Leave this property out if you do not want a delta store.
 
 ### Locker
 
