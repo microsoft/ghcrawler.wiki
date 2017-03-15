@@ -117,6 +117,19 @@ queuing: {
 `socketOptions` _static_ -- [AMQP] Options to use when creating the socket(s) used to talk to the queuing system.  In particular, this can be used update the Certificate Authority chain when using services with SSL and self/alternatively signed certificates.
 
 ### Storage
+The storage subsystem maintains all the previously seen API responses. The storage system also supports a _delta store_ that can be used to siphon off updates to feed into other systems (e.g., drive an eventing mechanism that responds to new content). There are out of the box providers based on MongoDB (`mongo`), Azure Blob storage (`azure`) and in-memory (`memory`). An example configuration is shown here:
+
+```
+storage: {
+  ttl: 3 * 1000,
+  provider: config.get('CRAWLER_STORE_PROVIDER') || 'azure',
+  delta: {
+    provider: config.get('CRAWLER_DELTA_PROVIDER')
+  }
+}
+```
+
+`ttl` _dynamic_ -- Some providers cache recently read documents to reduce latency for tightly correlated calls like getting the etag and getting the content.  Control how long the cache lives by setting this property.  Keep it tight.  Around 3 seconds.
 
 ### Locker
 
