@@ -7,7 +7,7 @@ _static_ -- This configuration value requires a restart of each associated crawl
 
 _dynamic_ -- Changes to this configuration value take effect immediately across all associated crawlers
 
-`config.get('NAME_HERE') -- Identifies a value that comes either from an environment variable or an env.json file.  See the [Infrastructure settings] below for details.
+`config.get('NAME_HERE')` -- Identifies a value that comes either from an environment variable or an env.json file.  See the [Infrastructure settings] below for details.
 
 ### Crawler
 The _crawler_ subsystem is the engine that continually loops getting and processing requests. A typical `crawler` configuration looks like the following:
@@ -107,6 +107,14 @@ queuing: {
 `attenuation.ttl` _dynamic_ -- The millisecond window in which request pushes will be deduplicated. This prevents rapid-fire queuing of the same request. The scenario happens, for example, when processing a pull request and queuing the user, merged_by and assignee values which may all be the same person.
 
 `tracker.ttl` _dynamic_ -- Each request being processed is locked to prevent concurrent processing of a duplicate request by another crawler loop. This is the time to live for that lock.  Should be set to greater than the max expected processing time for a request.
+
+`credit` _dynamic_ -- [AMQP10] The number of messages the queuing system can/should push to the crawler. This number needs to be bigger than the practical processing rate of the crawler given its CPU, network and loop count.  Making this setting too big will cause unnecessary locking and redelivery of messages.
+
+`messageSize` _static_ -- [AMQP10] The max size, in kilobytes, of a queued message.  Some events come with quite a large payload and that payload is included in the queued request.  We've had good success with ~240. 
+
+`pushRate` _dynamic_ -- [AMQP10] To avoid overrunning the queuing system, set this to limit the number of requests that are pushed to the queues per second.
+
+`socketOptions` _static_ -- [AMQP] Options to use when creating the socket(s) used to talk to the queuing system.  In particular, this can be used update the Certificate Authority chain when using services with SSL and self/alternatively signed certificates.
 
 ### Storage
 
