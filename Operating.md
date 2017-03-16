@@ -61,3 +61,12 @@ Similarly, for most cases the `default` policy is enough (that's why its the def
 
 ## Deadletter management
 
+The crawler is quite resilient to network and processing errors.  Sometimes however, it encounters requests that just cannot be processed.  Either the entity has been deleted, GitHub is down, there is a bug, ...  When an error occurs, the crawler requeues the request for retrying at a future time.  Sometimes it varies its approach.  For example, if a fetch error happens, it requeues the request indicating that a token with elevated permissions should be used. Requests will only be requeued so many times.  If, in the end, the request cannot be processed, the crawler annotates it with failure information and puts it into the _deadletter_ box.  This allows you to examine the failures and optionally requeue or delete the failed requests.
+
+The crawler service has a REST API for counting, listing, requeuing and deleting deadletters. This is exposed in both the crawler command line app and the browser-based dashboard. Your best bet for dealing with deadletters is to use the dashboard.  There you can browse, filter, sort and view the deadletters, and then select and requeue or delete as desired.  A good strategy is to go to the dashboard, select all and requeue.  That will retry all deadletters. This typically clears out the ones that were transient failures. Wait for those to finish processing (watch the processing graphs). Then sort through the remaining deadletters.
+
+The key properties to look at are:
+
+`extra` -- This is extra context information that typically includes the reason for the failure 
+`meta` -- This object often has the request status code from GitHub and an shortened version of the token used in the GitHub request.  This is useful for tracking down permissions issues.
+
