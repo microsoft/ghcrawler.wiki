@@ -1,0 +1,38 @@
+Since the crawler has a very simple execution cycle, crawler operators have only a few things they can do.  Basically you can start and stop the crawler's processing, queue new requests, and manage deadletters.  The crawler service has a REST API that you can call from either the [crawler command line](https://github.com/Microsoft/crawler-cli.git) or the [crawler dashboard](https://github.com/Microsoft/ghcrawler-dashboard.git).  For simplicity, here we will use the command line.  The browser-based dashboard has more functionality and a richer user-experience.
+
+Having cloned the [ghcrawler-cli](https://github.com/Microsoft/crawler-cli.git) repo, run the command line using 
+
+```
+  node bin/cc -i [-s <server url>]
+```
+
+## Starting and stopping
+Once the crawler service is running, you can start it processing by setting its crawler/count property to a value `>0`.  In the command line, simply do `start [n]` where `n` is the number of concurrent _loops_ to run.  Start out with one loop until you are comfortable that things are working.  For the most part the crawler spends a lot of time waiting on I/O to GitHub and the queue and storage infrastructure. As such, you can bump up the value until, under normal circumstances, the crawler's Node process is maxing out one CPU core. 
+
+You can stop the crawler by setting the crawler/count property to 0 or using the command line's `stop` command.  All currently running requests will complete and the crawler will report the termination of each loop previously started.
+
+Recall that **changing the crawler count for one crawler changes it for all**.  That means also that starting one, starts them all.  Similarly, stopping one, stops them all.
+
+You can tell that the crawler is running either by watching on the dashboard or observing the log messages written to the shell console.  In the console you should see one line per processed request.
+
+## Queuing requests
+Queuing requests can be done from either the command line or the dashboard.  All requests have three parts:
+
+* **type** -- The kind of processing to be done on the document. The values here are typical entity types found in the GitHub documentation, for example, `commit` or `repo`. 
+* **url** -- The URL of the resource to process.  Note that this must be the API URL, not the URL you would normally use to visit the resource in a browser.  So `https://api.github.com/repos/microsoft/ghcrawler` is a valid resource to queue.
+* **policy** -- The policy to use when deciding whether or not to process the resource and if/how to process any resources referenced from here.
+
+### Queuing examples
+From the command line the simplest thing you can queue is an org  
+
+```
+> queue contoso
+```
+or a repo
+```
+queue microsoft/ghcrawler
+```
+
+
+## Deadletter management
+
