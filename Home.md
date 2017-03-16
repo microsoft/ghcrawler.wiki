@@ -16,4 +16,4 @@ The documentation here dives into these elements, explaining them and guiding yo
 
 * [**Configuration**](Configuration) -- A detailed guide to configuring the crawler with different infrastructure and operation
 
-* **Operator's guide** -- Tutorial style guide for running the crawler
+* [**Operator's guide**](Operating) -- Tutorial style guide for running the crawler
