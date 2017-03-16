@@ -7,15 +7,17 @@ Having cloned the [ghcrawler-cli](https://github.com/Microsoft/crawler-cli.git) 
 ```
 
 ## Tokens
-Before you can do anything meaningful you need to add some GitHub API tokens to the mix. Without tokens, GitHub will limit you to 60 API calls per hour, not really enough to do much interesting.  See the GitHub Doc on how to get tokens. You can set the crawler tokens and even give the tokens _traits_ defining the permissions they have.
+Before you can do anything meaningful you need to add some GitHub API tokens to the mix. Without tokens, GitHub will limit you to 60 API calls per hour, not really enough to do much interesting.  See the GitHub Doc on how to get tokens. 
+
+Once you have tokens with enough permissions to access all the resources of interest, add them to the crawler either using the command line or using the `CRAWLER_GITHUB_TOKENS` [Infrastructure settings](https://github.com/Microsoft/ghcrawler/wiki/Configuration#infrastructure-settings).  
 
 From the command line set the tokens to use by running something like this 
 ```
   > tokens 44323cb32f3ef#admin 098ad687ef654bc#public
 ```
-where your replace the dummy token values with yours and set the correct traits. One token will give you 5000 requests/hour.  This is enough for a modest set of repos though the initial scan may take a while. Note that you should have at least one `admin` token if you hope to get information on GitHub `collaborators`, `teams` and `traffic` information.  An admin token is one associated with an org owner and with all the relevant token scopes granted.
+where your replace the dummy token values with yours and set the correct traits to identify the permissions of the token. The general form of the `tokens` parameter is a space-separated list of `<token>#<trait>[,<trait>]* where the possible traits are "admin", "public", and "private".  One token can have many traits. The crawler will match the request being processed with the tokens available based on the traits needed and presented.
 
-The general form of the `tokens` parameter is a space-separated list of `<token>#<trait>[,<trait>]* where the possible traits are "admin", "public", and "private".  One token can have many traits. The crawler will match the request being processed with the tokens available based on the traits needed and presented.
+Each token gives you 5000 requests/hour.  That is enough for a modest set of repos though the initial scan may take a while. Note that you should have at least one `admin` token if you hope to get information on GitHub `collaborators`, `teams` and `traffic` information.  An admin token is one associated with an org owner and with all the relevant token scopes granted.
 
 ## Starting and stopping
 Once the crawler service is running, you can start it processing by setting its crawler/count property to a value `>0`.  In the command line, simply do `start [n]` where `n` is the number of concurrent _loops_ to run.  Start out with one loop until you are comfortable that things are working.  For the most part the crawler spends a lot of time waiting on I/O to GitHub and the queue and storage infrastructure. As such, you can bump up the value until, under normal circumstances, the crawler's Node process is maxing out one CPU core. 
