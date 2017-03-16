@@ -20,6 +20,21 @@ The freshness behavior defines how the age of the resource, relative what we hav
   * `version` -- process the resource if the current stored doc's processing version is behind current
   * `matchOrVersion` -- process the resource if stored and origin do not match or the stored processed version is out of date
 
+### Pre-defined combinations
+For convenience, the crawler has a set of pre-defined fetch and freshness combinations that cover popular situations. The most popular combinations are listed here.
+
+`default` -- Get anything that is out of date and assume that the immutables are indeed immutable.
+* fetch = mutables
+* freshness = match
+
+`reprocessAndUpdate` -- Like default but also process a resource if it was last processed by an older version of the crawler.  This is great for the equivalent of schema-update scenarios.
+* fetch = mutables
+* freshness = matchOrVersion
+
+`always` -- Complete refresh. Go to origin for all content and process every encountered resource no matter what.
+* fetch = originOnly
+* freshness = always
+
 ### Visitor map
 The visitor map is literally an object graph that has properties named after the properties of the GitHub properties and values that represent the referenced resource. So, for example, the following is a map for an org that includes it repos and their commits but nothing else.
 
@@ -38,20 +53,23 @@ A map also has a current location or a _path_. By default the path is `/` or the
 
 ### Policy specs
 
-Policy specs bring all this together in one concise form. While a policy can be written out as a JSON object, the spec form is much convenient.  The general form for a spec is as follows:
+Policy specs bring all this together in one concise form. While a policy can be written out as a JSON object, the spec form is much convenient.  For example, the following is a policy spec that uses the reprocessAndUpdate behavior on the repo map from the (mythical) minimal scenario starting at commits.
+```
+  reprocessAndUpdate:minimal/repo@/commits
+```
 
+The general form for a spec is as follows:
 ```
 <policyName>[:mapSpec]
   mapSpec :: [scenario/]mapName[@p/a/t/h]
-``
+```
 where
-  * `policyName` identifies one of the well-known, canonical combinations of fetch and freshness behaviors
+  * `policyName` identifies one of the well-known, [pre-defined combinations](#Pre-defined-combinations) of fetch and freshness behaviors
   * `mapSpec` optionally identifies the visitor map to use. If omitted, the map named after the request's type is used
-  * if supplied, the `mapSpec` identifies the map (within an optional `scenario`) and a path-based starting point in the map.
+  * If supplied, the `mapSpec` identifies the map (within an optional `scenario`) and a path-based starting point in the map.
+  * A `scenario` is a set of maps that go together to cover a particular situation. For example, say you wanted to only traverse people.  You would define a scenario with maps to all the people in all the GitHub entities. Then you could crawl an org with that map and process all the people involved in the org.
 
 This arrangement allows one to apply an overall policy (e.g., freshness and fetching) to a traversal of the object graph.
 The traversal is driven by the scenario such as Initialization, or Update where the graph is cut differently to suit the need.
 
-1. Scenario
-1. 
 
