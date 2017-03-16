@@ -6,6 +6,17 @@ Having cloned the [ghcrawler-cli](https://github.com/Microsoft/crawler-cli.git) 
   node bin/cc -i [-s <server url>]
 ```
 
+## Tokens
+Before you can do anything meaningful you need to add some GitHub API tokens to the mix. Without tokens, GitHub will limit you to 60 API calls per hour, not really enough to do much interesting.  See the GitHub Doc on how to get tokens. You can set the crawler tokens and even give the tokens _traits_ defining the permissions they have.
+
+From the command line set the tokens to use by running something like this 
+```
+  > tokens 44323cb32f3ef#admin 098ad687ef654bc#public
+```
+where your replace the dummy token values with yours and set the correct traits. One token will give you 5000 requests/hour.  This is enough for a modest set of repos though the initial scan may take a while. Note that you should have at least one `admin` token if you hope to get information on GitHub `collaborators`, `teams` and `traffic` information.  An admin token is one associated with an org owner and with all the relevant token scopes granted.
+
+The general form of the `tokens` parameter is a space-separated list of `<token>#<trait>[,<trait>]* where the possible traits are "admin", "public", and "private".  One token can have many traits. The crawler will match the request being processed with the tokens available based on the traits needed and presented.
+
 ## Starting and stopping
 Once the crawler service is running, you can start it processing by setting its crawler/count property to a value `>0`.  In the command line, simply do `start [n]` where `n` is the number of concurrent _loops_ to run.  Start out with one loop until you are comfortable that things are working.  For the most part the crawler spends a lot of time waiting on I/O to GitHub and the queue and storage infrastructure. As such, you can bump up the value until, under normal circumstances, the crawler's Node process is maxing out one CPU core. 
 
@@ -13,7 +24,7 @@ You can stop the crawler by setting the crawler/count property to 0 or using the
 
 Recall that **changing the crawler count for one crawler changes it for all**.  That means also that starting one, starts them all.  Similarly, stopping one, stops them all.
 
-You can tell that the crawler is running either by watching on the dashboard or observing the log messages written to the shell console.  In the console you should see one line per processed request.
+You can tell that the crawler is running either by watching on the dashboard or observing the log messages written to the shell console. 
 
 ## Queuing requests
 Queuing requests can be done from either the command line or the dashboard.  All requests have three parts:
@@ -33,6 +44,7 @@ or a repo
 queue microsoft/ghcrawler
 ```
 
+These command infer the type (whether or not there is a / in the given value) and use the `default` policy.
 
 ## Deadletter management
 
