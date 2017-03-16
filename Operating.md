@@ -35,7 +35,6 @@ Queuing requests can be done from either the command line or the dashboard.  All
 * **url** -- The URL of the resource to process.  Note that this must be the API URL, not the URL you would normally use to visit the resource in a browser.  So `https://api.github.com/repos/microsoft/ghcrawler` is a valid resource to queue.
 * **policy** -- The policy to use when deciding whether or not to process the resource and if/how to process any resources referenced from here.
 
-### Queuing examples
 From the command line the simplest thing you can queue is an org  
 
 ```
@@ -43,10 +42,22 @@ From the command line the simplest thing you can queue is an org
 ```
 or a repo
 ```
-queue microsoft/ghcrawler
+> queue microsoft/ghcrawler
 ```
 
-These command infer the type (whether or not there is a / in the given value) and use the `default` policy.
+These command infer the type (whether or not there is a / in the given value) and use the `default` policy. From the command line you are currently not able to specify a policy or other types of entity to process. Using the dashboard you can both identify a policy and additional types of entity by constructing a request object with JSON.  For example, the following is equivalent to the second command line above.
+
+```
+{
+  "type": "repo",
+  "url": "https://api.github.com/repos/microsoft/ghcrawler",
+  "policy": "default"
+}
+```
+
+Using this you can queue users, teams, commits, ... and vary the policy.  Most of the time however you should stick to queuing root level GitHub entities (e.g., org, repo, user, team).  Other entities need more context and advanced understanding of how processing happens.
+
+Similarly, for most cases the `default` policy is enough (that's why its the default!).  If you want to do fancy things like modify how the GitHub object graph is traversed and exclude various types of links, you can specify an [Advanced Policy](Advanced-traversal-policies).
 
 ## Deadletter management
 
