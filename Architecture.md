@@ -12,3 +12,17 @@ The key elements of the system are listed here and detailed further on this wiki
 To work with the crawler code you need to get into the mindset that there are only four primitive operations; Fetch, Process, Queue, and Save. Each iteration of the crawler loop can fetch at most one resource and produce at most one document to be saved. It may queue any number of additional requests.  The processing of a document must be completely stateless, and by the earlier definition, cannot fetch additional resources.
 
 If an error happens anywhere in the crawler loop, the current request is requeued for reprocessing at a future time. If the same request is requeued too many times, it is put in a deadletter box for operator assessment. Of course, some errors are fatal and can be immediately deadletter'd. 
+
+The execution of the crawler is depicted in the image below and detailed in the discussion that follows.
+
+[[images/arch.png]]
+
+## Requests
+A request has four main parts; 
+* type -- 
+* url -- 
+* policy -- 
+* context --
+
+## Queuing
+The crawler 
