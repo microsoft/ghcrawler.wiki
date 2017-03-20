@@ -15,6 +15,8 @@ You can also hookup directly to the crawler infrastructure. By default the conta
 * Redis (6379) -- Observe what's happening in Redis. Not much else for you to do here
 * RabbitMQ (5672 and 15672) -- Hit http://localhost:15672 with a browser to see and maange the RabbitMQ queues
 * Metabase (5000) -- Hit http://localhost:5000 to get live insights in your browser via Metabase
+  * Default Username: opensource@microsoft.com
+  * Default Password: cr@wl3r
 
 ## Updating the default Metabase for Docker configurations:
 The Metabase configured by default has some canned queries and a dashboard. If you want to clear that out and start fresh, do the following:
