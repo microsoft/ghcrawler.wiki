@@ -36,7 +36,7 @@ For convenience, the crawler has a set of pre-defined fetch and freshness combin
 * freshness = always
 
 ### Visitor map
-The visitor map is literally an object graph that has properties named after the properties of the GitHub properties and values that represent the referenced resource. So, for example, the following is a map for an org that includes it repos and their commits but nothing else.
+The visitor map is literally an object graph that has properties named after the properties of the GitHub properties and values that represent the referenced resource. So, for example, the following is a map for an org that includes its repos and their commits but nothing else.
 
 ```
 {
