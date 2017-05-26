@@ -15,7 +15,7 @@ From the command line set the tokens to use by running something like this
 ```
   > tokens 44323cb32f3ef#admin 098ad687ef654bc#public
 ```
-where your replace the dummy token values with yours and set the correct traits to identify the permissions of the token. The general form of the `tokens` parameter is a space-separated list of `<token>#<trait>[,<trait>]* where the possible traits are `admin`, `public`, and `private`.  One token can have many traits. The crawler will match the request being processed with the tokens available based on the traits needed and presented.
+where your replace the dummy token values with yours and set the correct traits to identify the permissions of the token. The general form of the `tokens` parameter in the command line is a space-separated list of `<token>#<trait>[,<trait>]*` where the possible traits are `admin`, `public`, and `private`.  One token can have many traits. The crawler will match the request being processed with the tokens available based on the traits needed and presented.  Note that in environment variables, the tokens in the list are delimited by semi-colons, `;`.
 
 Each token gives you 5000 requests/hour.  That is enough for a modest set of repos though the initial scan may take a while. Note that you should have at least one `admin` token if you hope to get information on GitHub `collaborators`, `teams` and `traffic` information.  An admin token is one associated with an org owner and with all the relevant token scopes granted.
 
