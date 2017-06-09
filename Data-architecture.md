@@ -54,8 +54,8 @@ A collection link points to a set of resources that are typically owned by some 
   }
 ```
 
-### relations
-Relations are used to represent M:N relationships such as that between repos and teams.  One repo can have many teams and one team can have many repos.  A link of type `relation` points to a mapping table that relates the two entities. The repo document has a `teams` link like:
+### relation
+A relation is used to represent an M:N relationship such as that between repos and teams.  One repo can have many teams and one team can have many repos.  A link of type `relation` points to a mapping table that relates the two entities. So, for example, a repo document might have a `teams` link like:
 ```
   "teams": {
     "href": "urn:repo:17843034:teams:pages:d9a3e50f-386d-4236-9805-80fb7ff54898",
@@ -63,7 +63,7 @@ Relations are used to represent M:N relationships such as that between repos and
   }
 ```
 
-Here the href points to another document that has a `unique` link (sort of like the `siblings` link) with the matching value. So for example, the following is from the relation document mapping our repo to its teams.
+Here the href points to a set of documents that have a `unique` link (sort of like the `siblings` link) with the matching value. Those documents list out all of the related entities.  So for example, the following is from the relation document mapping our repo to the teams listed in the `resources` property.
 ```
   "unique": {
     "href": "urn:repo:17843034:teams:pages:d9a3e50f-386d-4236-9805-80fb7ff54898",
@@ -78,10 +78,10 @@ Here the href points to another document that has a `unique` link (sort of like 
     "type": "resource"
   }
 ```
-Note the `resources` property lists the URNs for the teams related to the repo.
+It is important to remember that there may be many of these documents all with the same `unique` property. These represent the pages of results that come back from GitHub.  The `unique` value is used to group together sets of pages that make up the complete list.
 
 This can be a little confusing but it is really a "follow the links" game where the type of the link tells you how to follow:
 
 * resource means look for something with a `self` link that matches
 * collection means look for documents that have a `siblings` link that matches
-* relation means look for the document that has a `unique` link that matches and then follow the `resources` links.
+* relation means look for all of the documents that have a `unique` link that matches and then follow the aggregated `resources` links.
