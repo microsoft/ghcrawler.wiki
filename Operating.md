@@ -67,6 +67,6 @@ The crawler service has a REST API for counting, listing, requeuing and deleting
 
 The key properties to look at are:
 
-* `extra` -- This is extra context information that typically includes the reason for the failure 
-* `meta` -- This object often has the request status code from GitHub and an shortened version of the token used in the GitHub request.  This is useful for tracking down permissions issues.
+* **extra** -- This is extra context information that typically includes the reason for the failure 
+* **meta** -- This object often has the request status code from GitHub and an shortened version of the token used in the GitHub request.  This is useful for tracking down permissions issues.
 
