@@ -11,7 +11,7 @@ Each of the infrastructure pieces involved in the processing loop (e.g., queuing
 
 The documentation here dives into these elements, explaining them and guiding you as to how to configure and run the system.
 
-* [**Running the crawler**](Running) -- Details of how to operate the crawler
+* [**Running the crawler**](https://github.com/Microsoft/ghcrawler) -- Details of how to operate the crawler
 * [**Architecture**](Architecture) -- An overview of how the crawler is structured and how it works
 
 * [**Configuration**](Configuration) -- A detailed guide to configuring the crawler with different infrastructure and operation
